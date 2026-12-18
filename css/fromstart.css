@@ -1,0 +1,106 @@
+body {
+    margin: 0;
+    background-color: #FFFAEF;
+    color: #304F3C;
+    font-family: Georgia, serif;
+    line-height: 1.55;
+    text-align: center;
+}
+
+nav, footer {
+    padding: 20px;
+}
+
+nav a {
+    margin-left: 16px;
+}
+
+h1, a, ol > li, li::marker {
+    color: #893953;
+}
+
+h1 {
+    font-size: clamp(32px, 5vw, 54px);
+    line-height: 1.12;
+    margin: 16px 0;
+}
+
+/* Center the introduction and content panels. */
+.hero, .panel {
+    max-width: 980px;
+    margin: 0 auto 24px;
+    padding: 24px 4%;
+    border-radius: 20px;
+    background-color: #EFDECC;
+}
+
+.hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 24px;
+    background-color: #E8D3BD;
+}
+
+.intro span {
+    font: 13px system-ui;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.hero img {
+    display: block;
+    margin: 20px auto;
+    width: 100%;
+    max-height: 440px;
+    object-fit: cover;
+    border-radius: 15px;
+    box-shadow: 0 5px 16px #50372C26;
+}
+
+/* Sage divider below each section heading. */
+h2::after {
+    content: "";
+    display: block;
+    width: 68px;
+    margin: 12px auto;
+    border-bottom: 4px solid #798E70;
+}
+
+ol {
+    display: inline-block;
+    text-align: left;
+    margin-top: 0;
+}
+
+ol > li {
+    margin-bottom: 12px;
+    font-weight: bold;
+}
+
+ul {
+    color: #304F3C;
+    font-weight: normal;
+}
+
+/* Keep the video proportional and wide charts inside the panel. */
+.panel > iframe {
+    display: block;
+    margin: 20px auto;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border: 0;
+}
+
+.tableauPlaceholder {
+    margin: 20px auto;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+@media (max-width: 650px) {
+    .hero {
+        display: block;
+    }
+}

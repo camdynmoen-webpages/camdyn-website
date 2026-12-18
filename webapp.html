@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dream Destination Quiz | Camdyn Moen</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0 auto;
+    width: min(94%, 980px);
+    background: #edf2e6;
+    color: #183f33;
+    font: 17px/1.5 Georgia, serif;
+    text-align: center;
+}
+nav, footer { padding: 20px 0; }
+nav a { margin-left: 16px; }
+a, .link { color: #853451; text-underline-offset: 4px; }
+header {
+    position: relative;
+    overflow: hidden;
+    background: #164837;
+    color: #fffbee;
+    border-radius: 22px;
+    padding: 28px 10px 78px;
+}
+header svg { position: absolute; width: 100%; height: 82px; bottom: 0; left: 0; }
+.label {
+    font: bold 12px/1.5 system-ui, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+header .label { color: #ffc9d4; }
+h1 { font-size: clamp(30px, 5vw, 52px); line-height: 1.1; margin: 10px 0; }
+h2 { font-size: clamp(24px, 4vw, 34px); line-height: 1.2; margin: 18px 0 24px; }
+main { background: #d3e3cd; margin-top: 18px; padding: 28px 6%; border-radius: 20px; }
+progress { display: block; margin: 10px auto; height: 8px; width: 100%; accent-color: #25634c; }
+button {
+    border: 2px solid transparent;
+    cursor: pointer;
+    background: #fffbee;
+    font: inherit;
+    color: inherit;
+    border-radius: 14px;
+    padding: 16px;
+}
+button:focus-visible, a:focus-visible { outline: 3px solid #853451; outline-offset: 3px; }
+h2:focus { outline: none; }
+#choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.answer { display: flex; align-items: center; gap: 12px; text-align: left; }
+.answer span {
+    background: #f9dbe0;
+    color: #812f4c;
+    border-radius: 50%;
+    flex: 0 0 34px;
+    line-height: 34px;
+    text-align: center;
+}
+.answer:hover, .answer[aria-pressed=true] { border-color: #20593e; }
+.answer[aria-pressed=true], .primary { background: #20543f; color: #fffbee; }
+.primary { border-radius: 40px; padding: 12px 26px; }
+.primary:hover { background: #143e30; }
+.primary:disabled { background: #bdd0bb; color: #3e594a; cursor: default; }
+.actions { display: flex; align-items: center; justify-content: space-between; margin-top: 20px; }
+.link { background: none; text-decoration: underline; padding: 8px; }
+#result { max-width: 620px; margin: auto; }
+#result h2 { color: #853451; margin-bottom: 8px; }
+#alternate { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 12px; margin-bottom: 18px; }
+#alternate article { background: #fffbee; padding: 18px; border-radius: 16px; }
+#alternate h4 { color: #853451; margin: 0 0 8px; font-size: 20px; }
+.swatch { margin-left: auto; flex: 0 0 54px; height: 30px; border-radius: 8px; border: 1px solid #183f3333; }
+ol { background: #fffbee; border-radius: 16px; padding: 18px 20px 18px 46px; text-align: left; }
+li { padding: 5px 0; }
+li::marker { color: #853451; font-weight: bold; }
+@media (max-width: 640px) {
+    #choices { grid-template-columns: 1fr; }
+    .answer { padding: 10px; }
+    main { padding: 22px 4%; }
+    nav { font-size: 15px; }
+    nav a { margin-left: 8px; }
+    header { padding-bottom: 52px; }
+    header svg { height: 52px; }
+}
+</style>
+</head>
+<body>
+<nav><strong>Camdyn Moen</strong> <a href="fromstart.html">Travel Blog</a> <a href="index.html">Résumé</a></nav>
+<header>
+    <div class="label">Travel journal &nbsp; / &nbsp; Destination quiz</div>
+    <h1>Where should you go next?</h1>
+    Twelve questions, three destinations, and a first-day plan for your top match.
+    <svg viewBox="0 0 980 82" preserveAspectRatio="none" aria-hidden="true">
+        <circle cx="738" cy="52" r="39" fill="#ffced0"/>
+        <path fill="#82a988" d="M0 50L130 6 212 54 345 26 460 66 630 9 726 59 869 17 980 49V82H0Z"/>
+        <path fill="#4b8064" d="M0 25L169 66 268 36 491 78 578 47 683 71 860 32 980 5V82H0Z"/>
+        <path fill="#aac8a0" d="M0 52Q166 38 344 82H0ZM605 82Q849 39 980 54V82Z"/>
+        <path fill="none" stroke="#fffbee" stroke-width="2" d="M413 19q8 0 12 6 4-7 12-7m14-8q5 0 9 4 4-5 9-5"/>
+    </svg>
+</header>
+<main>
+    <section id="quiz">
+        <div class="label" id="count"></div>
+        <progress id="meter" aria-labelledby="count"></progress>
+        <h2 id="question" tabindex="-1"></h2>
+        <div id="choices" role="group" aria-labelledby="question"></div>
+        <div class="actions">
+            <button id="back" class="link">← Back</button>
+            <button id="next" class="primary" disabled>Next →</button>
+        </div>
+    </section>
+    <section id="result" hidden>
+        <div class="label">Your dream destination</div>
+        <h2 id="place" tabindex="-1"></h2>
+        <p id="reason"></p>
+        <h3>Your first day</h3>
+        <ol id="day"></ol>
+        <a id="peru" href="fromstart.html" hidden>Explore Machu Picchu on the travel blog →</a>
+        <h3>Two more trips you might love</h3>
+        <div id="alternate"></div>
+        <div class="actions">
+            <button id="review" class="link">← Review answers</button>
+            <button id="restart" class="primary">Start over</button>
+        </div>
+    </section>
+</main>
+<footer><a href="fromstart.html">Back to the travel blog</a></footer>
+<script>
+const trips = {
+    peru: ["Cusco, Peru", "Mountain views and Inca history meet in the streets of Cusco.",
+        "Start with a slow walk around the Plaza de Armas.",
+        "Browse the textiles and fruit stalls at San Pedro Market.",
+        "Settle into a café overlooking the square and plan your Machu Picchu visit."],
+    italy: ["Florence, Italy", "Florence pairs a love of art with long meals and walkable streets.",
+        "See the marble façade of the Duomo in the morning light.",
+        "Pick up a panino and explore the workshops of the Oltrarno.",
+        "Watch the sun set over the Arno from Ponte Santa Trinita."],
+    japan: ["Kyoto, Japan", "Quiet gardens, traditional crafts and tiny tea shops reward a curious wanderer.",
+        "Walk the bamboo paths in Arashiyama.",
+        "Try matcha and a seasonal sweet near the river.",
+        "Take a lantern-lit stroll through Gion."],
+    greece: ["Naxos, Greece", "Slow island mornings leave plenty of time for swimming and seaside meals.",
+        "Follow the winding lanes of the old town.",
+        "Spend the afternoon swimming at Agios Georgios beach.",
+        "Walk to the Portara for sunset over the Aegean."],
+    iceland: ["Reykjavík, Iceland", "Cool coastal air and volcanic landscapes suit a love of wide-open spaces.",
+        "Walk the waterfront to the Sun Voyager sculpture.",
+        "Explore the lava exhibits at the Perlan museum.",
+        "Unwind in a geothermal pool."],
+    mexico: ["Oaxaca, Mexico", "Colorful markets and a rich food culture make every stop a chance to try something new.",
+        "Order hot chocolate and pan de yema at a market.",
+        "Look for handmade pottery and woven rugs in the city center.",
+        "Try a mole tasting before a walk through the Zócalo."]
+};
+// Each destination shares interests with several others.
+const interests = {
+    peru: ["adventure", "history", "craft"],
+    italy: ["art", "history", "food"],
+    japan: ["calm", "art", "slow"],
+    greece: ["water", "slow", "social"],
+    iceland: ["adventure", "water", "calm"],
+    mexico: ["food", "social", "craft"]
+};
+
+// The first interest carries more weight than the second.
+const questions = [
+    ["Your Saturday just opened up. What’s the plan?",
+        ["Try a class where I make something", "craft", "art"],
+        ["Take the long way to a new lookout", "adventure", "calm"],
+        ["Host brunch and let it run all afternoon", "social", "slow"],
+        ["Find the oldest building in town", "history", "art"],
+        ["Grab a book and sit by the water", "water", "calm"],
+        ["Track down the best pastry in town", "food", "social"]],
+    ["What makes you stop mid-walk?",
+        ["A tiny doorway with a date carved above it", "history", "craft"],
+        ["Music drifting out of a packed courtyard", "social", "art"],
+        ["The smell of bread straight out of the oven", "food", "slow"],
+        ["Light dancing across a river", "water", "art"],
+        ["A side trail missing from my map", "adventure", "history"],
+        ["A perfectly quiet bench in the shade", "calm", "slow"]],
+    ["You get one upgrade for free. Which do you take?",
+        ["A room with a private garden", "calm", "art"],
+        ["An extra night with no plans", "slow", "calm"],
+        ["A small boat for the afternoon", "water", "adventure"],
+        ["An evening with a local storyteller", "history", "social"],
+        ["A seat at the chef’s counter", "food", "craft"],
+        ["A guided hike before the trail opens", "adventure", "history"]],
+    ["What’s your role on a group trip?",
+        ["I find the places everyone wants to eat", "food", "social"],
+        ["I take the photos that end up framed", "art", "craft"],
+        ["I make sure we have time to breathe", "slow", "calm"],
+        ["I get everyone talking to the locals", "social", "history"],
+        ["I convince us to try something scary", "adventure", "water"],
+        ["I know the story behind every landmark", "history", "art"]],
+    ["A sudden downpour changes your plans. Where do you duck in?",
+        ["A little theater with a show starting", "art", "social"],
+        ["A workshop where I can paint a mug", "craft", "calm"],
+        ["A café with a window seat and no rush", "slow", "food"],
+        ["A museum full of old maps", "history", "adventure"],
+        ["A covered pier to listen to the rain", "water", "slow"],
+        ["A busy market with samples at every stall", "food", "craft"]],
+    ["Which invitation would you accept first?",
+        ["Help restore an old piece of furniture", "craft", "history"],
+        ["Join a picnic with friends of friends", "social", "food"],
+        ["Watch the sunrise from a paddleboard", "water", "calm"],
+        ["Catch the last train to a mystery stop", "adventure", "social"],
+        ["Spend a phone-free day in a garden", "calm", "slow"],
+        ["See an artist’s studio after hours", "art", "craft"]],
+    ["What do you want to hear when you wake up?",
+        ["Waves rolling over pebbles", "water", "slow"],
+        ["A street musician tuning up", "art", "social"],
+        ["Absolutely nothing until I open the curtains", "calm", "adventure"],
+        ["The clatter of breakfast being made", "food", "craft"],
+        ["Bells from a centuries-old tower", "history", "calm"],
+        ["Friends debating the day’s plans", "social", "adventure"]],
+    ["Pick a color palette for your camera roll.",
+        ["Moss, clay and antique gold", "history", "adventure", "#56663c", "#be7355", "#deb65b"],
+        ["Sea glass, linen and sky blue", "water", "slow", "#73af9d", "#fff1d7", "#85c4ee"],
+        ["Blossom pink, jade and ink", "art", "calm", "#edb2c4", "#438775", "#22293b"],
+        ["Glacier blue, charcoal and mist", "adventure", "water", "#92d7ef", "#384451", "#dee3e4"],
+        ["Marigold, hot pink and turquoise", "craft", "social", "#ffb527", "#d32c76", "#189b9e"],
+        ["Olive, marble and burnt orange", "art", "history", "#828449", "#fff6e9", "#bd572b"]],
+    ["You have two hours before dinner. What wins?",
+        ["A nap with the windows open", "slow", "calm"],
+        ["A steep staircase with a view at the top", "adventure", "art"],
+        ["A game with strangers in the square", "social", "slow"],
+        ["A walk following the old city walls", "history", "water"],
+        ["A shop full of handmade notebooks", "craft", "art"],
+        ["A swim while the sun is still out", "water", "adventure"]],
+    ["Which souvenir would you actually keep?",
+        ["A handwritten recipe with sauce stains", "food", "history"],
+        ["A sketch of my favorite street", "art", "slow"],
+        ["A stoneware cup I made myself", "craft", "food"],
+        ["A ticket from a very bumpy ferry ride", "water", "adventure"],
+        ["A postcard signed by new friends", "social", "craft"],
+        ["A recording of birds at dawn", "calm", "water"]],
+    ["Which room would you save to a mood board?",
+        ["Paper lanterns and a window framing a tiny garden", "calm", "art"],
+        ["A sunlit kitchen with painted tiles and bright woven rugs", "craft", "food"],
+        ["Billowing linen curtains and a balcony over the sea", "slow", "water"],
+        ["An old stone fireplace and a stack of woven blankets", "history", "craft"],
+        ["A glass cabin under a wide, starry sky", "adventure", "calm"],
+        ["Arched windows, faded frescoes and a candlelit table", "art", "history"]],
+    ["A year later, which story are you still telling?",
+        ["How we found a hidden room on a tour", "history", "adventure"],
+        ["How I finally got the hang of a new skill", "craft", "slow"],
+        ["The meal that changed my mind about a food", "food", "art"],
+        ["The day we lost track of time by the shore", "slow", "water"],
+        ["The night a stranger invited us to dance", "social", "art"],
+        ["That moment when we had the whole valley to ourselves", "calm", "adventure"]]
+];
+
+// Shuffle only between attempts so Back preserves each choice.
+function shuffleChoices() {
+    for (const row of questions) {
+        for (let i = row.length - 1; i > 1; i--) {
+            const j = 1 + Math.floor(Math.random() * i);
+            [row[i], row[j]] = [row[j], row[i]];
+        }
+    }
+}
+shuffleChoices();
+const get = id => document.getElementById(id);
+let step = 0;
+const answers = [];
+get("meter").max = questions.length;
+
+function showQuestion() {
+    get("quiz").hidden = false;
+    get("result").hidden = true;
+    const [title, ...options] = questions[step];
+    get("count").textContent = 'Question ' + (step + 1) + ' of ' + questions.length;
+    get("meter").value = step + 1;
+    get("question").textContent = title;
+    get("choices").textContent = "";
+    options.forEach(([label, , , ...colors], index) => {
+        const button = document.createElement("button");
+        button.className = "answer";
+        const letter = document.createElement("span");
+        letter.textContent = "ABCDEF"[index];
+        button.append(letter, label);
+        if (colors.length) {
+            const sample = document.createElement("i");
+            sample.className = "swatch";
+            sample.setAttribute("aria-hidden", "true");
+            sample.style.background = "linear-gradient(90deg, " + colors[0] + " 33%, " +
+                colors[1] + " 33% 67%, " + colors[2] + " 67%)";
+            button.append(sample);
+        }
+        button.onclick = () => {
+            answers[step] = index;
+            markAnswer();
+        };
+        get("choices").append(button);
+    });
+    get("back").style.visibility = step ? "visible" : "hidden";
+    get("next").textContent = step === questions.length - 1 ? "See my trip →" : "Next →";
+    markAnswer();
+}
+
+function markAnswer() {
+    Array.from(get("choices").children).forEach((button, i) => {
+        button.setAttribute("aria-pressed", String(answers[step] === i));
+    });
+    get("next").disabled = answers[step] === undefined;
+}
+
+function rank(picks) {
+    const scores = {};
+    const keys = Object.keys(trips);
+    for (const key of keys) {
+        const traits = interests[key];
+        scores[key] = picks.reduce((total, choice, i) => {
+            const [, first, second] = questions[i][choice + 1];
+            const points = (traits.includes(first) ? 2 : 0) + (traits.includes(second) ? 1 : 0);
+            // Break equal totals using the most recent answers.
+            return total + points * (1 + Math.pow(4, i - questions.length));
+        }, 0);
+    }
+    return keys.sort((a, b) => scores[b] - scores[a]);
+}
+
+function finish() {
+    const [winner, second, third] = rank(answers);
+    const [name, description, ...activities] = trips[winner];
+    get("quiz").hidden = true;
+    get("result").hidden = false;
+    get("place").textContent = name;
+    get("reason").textContent = description;
+    get("day").textContent = "";
+    activities.forEach(activity => {
+        const item = document.createElement("li");
+        item.textContent = activity;
+        get("day").append(item);
+    });
+    get("alternate").textContent = "";
+    for (const key of [second, third]) {
+        const card = document.createElement("article");
+        const heading = document.createElement("h4");
+        heading.textContent = trips[key][0];
+        card.append(heading, trips[key][1]);
+        get("alternate").append(card);
+    }
+    get("peru").hidden = winner !== "peru";
+    get("place").focus();
+}
+
+function goTo(index) {
+    step = index;
+    showQuestion();
+    get("question").focus();
+}
+get("next").onclick = () => {
+    if (step === questions.length - 1) finish();
+    else goTo(step + 1);
+};
+get("back").onclick = () => goTo(step - 1);
+get("review").onclick = () => goTo(questions.length - 1);
+get("restart").onclick = () => {
+    answers.length = 0;
+    shuffleChoices();
+    goTo(0);
+};
+showQuestion();
+</script>
+</body>
+</html>
